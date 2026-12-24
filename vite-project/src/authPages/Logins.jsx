@@ -2,16 +2,19 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../AuthLayout";
 import { useState } from "react";
 import axios from "axios";
+import { Eye, EyeClosed, EyeOff } from "lucide-react";
 
 const Logins = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    axios
-      .post("http://localhost:8080/api/auth/login", {
+    await axios
+      .post("http://localhost:8080/auth/login", {
         username: username,
         password: password,
       })
@@ -20,7 +23,9 @@ const Logins = () => {
         navigate("/dashboard");
       })
       .catch((err) => {
-        console.log(err);
+        const data = err.response?.data;
+        console.log(err.response?.status, data);
+        setError(typeof data === "string"? data?.error : "Failed to login. Please try again later")
       });
   };
   return (
@@ -49,15 +54,25 @@ const Logins = () => {
           <label className="text-sm mb-1 font-semibold text-[#16423C]">
             Password
           </label>
-          <input
-            type="password"
-            placeholder="Your password"
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="ring-1 ring-[#3f6355] rounded-xl w-[90%] px-2 py-3 mb-3"
-          />
+          <div className="relative">
+            <input
+              type={showCurrentPassword ? "text" : "password"}
+              placeholder="Your password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="ring-1 ring-[#3f6355] rounded-xl w-[90%] px-2 py-3 mb-3"
+            />
+            <button
+              type="button"
+              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+              className="absolute right top-1/2 -translate-y-4 -translate-x-8"
+            >
+              {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          {error && <p className="text-red-700"> {error}</p>}
 
           <div className="flex justify-between w-[90%] my-3 text-[#16423C] pr-1">
             <label>

@@ -1,9 +1,18 @@
 package com.gaya.empmsbackend.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Entity
+@Table(name = "leave_requests")
 public class LeaveRequest {
 
     @Id
@@ -19,10 +28,13 @@ public class LeaveRequest {
     private LeaveType leaveType;
 
     @Column(nullable=false)
-    private LocalDateTime startDate;
+    private LocalDate startDate;
 
     @Column(nullable = false)
-    private LocalDateTime endDate;
+    private LocalDate endDate;
+
+    @Column(nullable = false)
+    private int days;
 
     @Column(nullable = false)
     private String reason;

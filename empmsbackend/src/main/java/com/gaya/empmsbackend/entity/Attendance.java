@@ -3,7 +3,9 @@ package com.gaya.empmsbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -20,9 +22,9 @@ public class Attendance {
     @JoinColumn(name = "employee_id")
     private Employee employee;
 
-    private LocalDateTime date;
-    private LocalDateTime checkIn;
-    private LocalDateTime checkOut;
+    private LocalDate date;
+    private LocalTime checkIn;
+    private LocalTime checkOut;
 
     @Enumerated(EnumType.STRING)
     private AttendanceStatus status;

@@ -13,11 +13,13 @@ import com.gaya.empmsbackend.repository.EmployeeRepository;
 import com.gaya.empmsbackend.repository.LeaveRequestRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
@@ -25,18 +27,19 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class DashboardServiceImpl implements DashboardService {
 
-    private EmployeeRepository employeeRepository;
-    private LeaveRequestRepository leaveRequestRepository;
-    private AttendanceRepository attendanceRepository;
-    private EmployeeService employeeService;
+    private final EmployeeRepository employeeRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final AttendanceRepository attendanceRepository;
+    private final LeaveService leaveService;
+    private final EmployeeService employeeService;
 
     @Value("${attendance.allowed-checkin-time}")
     private LocalTime allowedCheckIn;
     @Value("${leave.total-annual-leaves}")
-    private int allocatedLeave;
+    private int annualAllocated;
 
     @Override
     public DashboardStatsDto getStats(String username) {
@@ -50,12 +53,13 @@ public class DashboardServiceImpl implements DashboardService {
         LocalDate yearStart = today.withDayOfYear(1);
         LocalDate yearEnd = today.with(TemporalAdjusters.lastDayOfYear());
 
-        int leaveTaken = leaveRequestRepository.totalLeaveTaken(id, yearStart, yearEnd);
-        long present = attendanceRepository.countByEmployeeIdAndStatusAndDateBetween(id, AttendanceStatus.PRESENT, monthStart, monthEnd);
+        long leaveTaken = leaveRequestRepository.totalLeaveTaken(id, yearStart, yearEnd);
+//        long present = attendanceRepository.countByEmployeeIdAndStatusAndDateBetween(id, AttendanceStatus.PRESENT, monthStart, monthEnd);
+        long present = leaveService.calculateWorkingDays(yearStart, today) - leaveTaken;
         long pendingRequests = leaveRequestRepository.countByEmployeeIdAndStatus(id, LeaveStatus.PENDING);
         long late = attendanceRepository.countByEmployeeIdAndDateBetweenAndCheckInAfter(id, monthStart, monthEnd, allowedCheckIn);
 
-        return new DashboardStatsDto(allocatedLeave-leaveTaken,allocatedLeave, present, pendingRequests, late);
+        return new DashboardStatsDto((int) (annualAllocated-leaveTaken),annualAllocated, present, pendingRequests, late);
     }
 
     @Override

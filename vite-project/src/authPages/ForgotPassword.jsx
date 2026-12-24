@@ -11,20 +11,25 @@ const ForgotPassword = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     axios
-      .post("http://localhost:8080/api/auth/forgot-password", email)
+      .post("http://localhost:8080/auth/forgot-password", {email})
       .then((res) => {
         setResponse(res);
       })
       .catch((err) => {
+        const data = err.response?.data;
         setError(
-          err.response?.data || "Something went wrong. Please try again later",
+          typeof data === "string" && data
+            ? data
+            : data?.message ||
+                data?.error ||
+                "Something went wrong. Please try again later",
         );
       });
   };
 
   return (
     <AuthLayout
-      leftTitle="Locked Out"
+      leftTitle="Locked Out ?"
       leftDescription="It happens. We will email you a link to set a new password."
     >
       <div>
@@ -63,7 +68,7 @@ const ForgotPassword = () => {
               name="email"
               placeholder="you@company.com"
               value={email}
-              onChange={(e)=> setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               required
               className="h-12 w-full rounded-lg border border-[#A9C1B7] bg-white px-4 text-sm "
             />
@@ -74,7 +79,9 @@ const ForgotPassword = () => {
               Send reset link
             </button>
           </form>
-          {response && <p className="mt-3 text-sm text-green-700">{response}</p>}
+          {response && (
+            <p className="mt-3 text-sm text-green-700">{response}</p>
+          )}
 
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
           <div className="text-center mt-6">

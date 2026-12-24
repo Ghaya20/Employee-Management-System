@@ -8,6 +8,7 @@ import com.gaya.empmsbackend.service.EmployeeService;
 import jakarta.mail.Multipart;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@CrossOrigin("http://localhost:3000")
+@CrossOrigin("http://localhost:5173")
 @AllArgsConstructor
 @RestController
 @RequestMapping("/api/employees")
@@ -74,7 +75,7 @@ public class EmployeeController {
         return new ResponseEntity<>(employeeDto, HttpStatus.OK);
     }
 
-    @PostMapping("/profileImage")
+    @PostMapping(value = "/profileImage", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> saveProfileImage(Authentication authentication, @RequestParam("file")MultipartFile file){
         String username = authentication.getName();
         employeeService.saveProfileImage(username, file);

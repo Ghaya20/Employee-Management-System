@@ -1,5 +1,5 @@
 
-const AuthLayout =(leftTitle, leftDescription, children)=>{
+const AuthLayout =({leftTitle, leftDescription, children})=>{
     return(
         <div className="2xl:container mx-auto min-h-screen md:grid md:grid-cols-[48%_52%] ">
             {/* LeftPanel */}

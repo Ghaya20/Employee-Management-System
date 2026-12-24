@@ -19,36 +19,30 @@ import axios from "axios";
 const Profile = () => {
   const navigate = useNavigate();
 
-  // Temporary employee data
-  const employee = {
-    firstName: "Priya",
-    lastName: "Raman",
-    designation: "Product Designer",
-    email: "priya@company.com",
-    phone: "+91 98765 43210",
-    location: "Chennai, Tamil Nadu",
-    managerName: "Arjun Kumar",
-    joinedDate: "[JOIN DATE]",
-  };
-
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [profileImage, setProfileImage] = useState(null);
-  const [previewImage, setPreviewImage] = useState(null);
+  const [saving, setSaving] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [preview, setPreview] = useState("");
 
-  useEffect(() => {
+  const fetchProfile = async () => {
     const token = sessionStorage.getItem("token");
-    axios
+
+    return await axios
       .get("http://localhost:8080/api/employees/me", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       })
       .then((res) => {
-        setProfileData(res);
-      })
+        setProfileData(res.data);
+      });
+  };
+
+  useEffect(() => {
+    fetchProfile()
       .catch((err) => {
         setError(err.response?.data || "Failed to fetch profile details");
         console.log(err);
@@ -58,33 +52,66 @@ const Profile = () => {
       });
   }, []);
 
-  if (!employee) {
-    return null;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#E9EFEC]">
+        <p className="text-[#16423C]">Loading profile...</p>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#E9EFEC]">
+        <p className="text-red-600">{typeof error === "string"? error : error.message}</p>
+      </div>
+    );
   }
 
-  const rolesArr = [...profileData.roles];
+  const rolesArr = profileData.roleNames??[];
   const initials = `${profileData.firstName[0]}${profileData.lastName[0]}`;
 
   const handleImageChange = (e) => {
-    const file = e.target.file;
+    const file = e.target.files[0];
     if (file) {
-      setPreviewImage(URL.createObjectURL(file));
+      setSelectedFile(file);
+      setPreview(URL.createObjectURL(file))
     }
   };
 
   // Close modal
   const handleClose = () => {
-    setPreviewImage(null);
+    setSelectedFile(null);
+    setPreview("");
     setShowEditModal(false);
   };
 
   // Save profile picture
-  const handleSave = () => {
-    if (previewImage) {
-      setProfileImage(previewImage);
+  const handleSave = async () => {
+    if (!selectedFile) {
+      handleClose();
+      return;
     }
-    axios.post
-    handleClose();
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    const token = sessionStorage.getItem("token");
+    setSaving(true);
+
+    await axios
+      .post("http://localhost:8080/api/employees/profileImage", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then(() => fetchProfile())
+      .then(() => handleClose())
+      .catch((err) => {
+        console.log(err.response?.status, err.response?.data);
+        setError(err.response?.data?.message || "Upload failed");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
   };
 
   return (
@@ -112,25 +139,13 @@ const Profile = () => {
           </button>
         </div>
 
-        {loading && (
-          <div className="flex min-h-screen items-center justify-center bg-[#E9EFEC]">
-            <p className="text-[#16423C]">Loading profile...</p>
-          </div>
-        )}
-
-        {error && (
-          <div className="flex min-h-screen items-center justify-center bg-[#E9EFEC]">
-            <p className="text-red-600">{error}</p>
-          </div>
-        )}
-
         {/* Profile Card */}
         <div className="mb-6 flex flex-col items-center gap-6 rounded-3xl border border-[#C4DAD2] bg-white px-8 py-4 sm:flex-row">
           {/* Profile Picture */}
           <div className="relative shrink-0 mx-4">
-            {profileImage ? (
+            {profileData.profileImageUrl ? (
               <img
-                src={profileImage}
+                src={profileData.profileImageUrl}
                 alt="profile"
                 className="h-32 w-32 rounded-full object-cover"
               />
@@ -245,11 +260,11 @@ const Profile = () => {
 
                 <div>
                   <p className="font-semibold text-[#6A9C89]">Roles</p>
-                  {rolesArr.map((role) => {
+                  {rolesArr.map((role) => (
                     <p key={role} className="text-[#16423C]">
                       {role}{" "}
-                    </p>;
-                  })}
+                    </p>
+                  ))}
                 </div>
               </div>
 
@@ -262,7 +277,7 @@ const Profile = () => {
 
                 <div>
                   <p className="font-semibold text-[#6A9C89]">Joined</p>
-                  <p className="text-[#16423C]">{profileData.joinedDate}</p>
+                  <p className="text-[#16423C]">{profileData.joiningDate?.split("T")[0]}</p>
                 </div>
               </div>
             </div>
@@ -288,8 +303,8 @@ const Profile = () => {
 
           <a
             href={`mailto:sec22cb098@sairamtap.edu.in?subject=${encodeURIComponent("Request to update employee details")}&body=${encodeURIComponent(`Hello Admin,
-              \n\nI would like to request a change to my employee details.\n\n Employee: ${employee.firstName}${employee.lastName}
-              \n\nEmail: ${employee.email}\n\n Requested change:\n\n Thank you`)}`}
+              \n\nI would like to request a change to my employee details.\n\n Employee: ${profileData.firstName}${profileData.lastName}
+              \n\nEmail: ${profileData.email}\n\n Requested change:\n\n Thank you`)}`}
             className="flex shrink-0 items-center gap-3 rounded-2xl border-2 border-[#16423C] px-5 py-3 font-semibold text-[#16423C] transition hover:bg-white"
           >
             <Mail size={20} />
@@ -317,9 +332,9 @@ const Profile = () => {
 
             {/* Profile Picture Preview */}
             <div className="mb-7 flex items-center justify-center gap-7">
-              {previewImage || profileImage ? (
+              {preview || profileData.profileImageUrl ? (
                 <img
-                  src={previewImage || profileImage}
+                  src={preview || profileData.profileImageUrl}
                   alt="Profile preview"
                   className="h-22 w-22 rounded-full object-cover"
                 />
@@ -352,9 +367,10 @@ const Profile = () => {
 
               <button
                 onClick={handleSave}
+                disabled={saving}
                 className="rounded-xl bg-[#16423C] px-6 py-2 font-semibold text-white transition hover:bg-[#20574E]"
               >
-                Save
+                {saving ? "Uploading" : "Save"}
               </button>
             </div>
           </div>

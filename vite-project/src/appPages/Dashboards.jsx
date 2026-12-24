@@ -44,15 +44,12 @@ function SectionHeading({ title, link, to }) {
 
 function PersonRow({ person }) {
   return (
-    <div className="flex justify-center items-center gap-3 py-3">
-      <div className="flex items-center min-w-0 gap-3 ">
-        <div className="min-w-0">
+    <div className="flex justify-start items-center gap-3 py-3">
+      <div className="flex flex-col items-start min-w-0 ">
           <p className="font-medium text-gray-800">
-            {person.firstName}
-            {person.lastName}{" "}
+            {person.firstName}{" "}{person.lastName}
           </p>
           <p className="text-sm text-gray-500">{person.designation} </p>
-        </div>
       </div>
 
       {/* {status && (
@@ -107,13 +104,13 @@ function EmployeeDashboard({ data }) {
     <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <ReportingManager manager={data.manager} />
 
-      <div className="rounded-xl border border-[#C4D8CF] bg-white p-5">
+      <div className="rounded-xl border border-[#C4D8CF] bg-white p-5 shadow-sm">
         <SectionHeading title="My Team" link="View Team" to="/team" />
 
         <div className="divide-y divide-gray-100">
-          {data.teammates.map((person) => {
-            <PersonRow key={person.id} person={person} />;
-          })}
+          {data.teammates.map((person) => (
+            <PersonRow key={person.id} person={person} />
+          ))}
         </div>
       </div>
     </div>
@@ -125,7 +122,7 @@ function ManagerDashboard({ data }) {
     <div>
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* My Team */}
-        <div className="rounded-xl border border-[#C4D8CF] bg-white p-5">
+        <div className="rounded-xl border border-[#C4D8CF] bg-white p-5 shadow-sm">
           <SectionHeading title="My Team" link="View Team" to="/team" />
 
           <div className="divide-y divide-gray-100">
@@ -162,7 +159,7 @@ function ManagerDashboard({ data }) {
         </div> */}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 border border-[#C4D8CF] rounded-xl shadow-sm">
         <ReportingManager manager={data.manager} />
       </div>
     </div>
@@ -176,16 +173,15 @@ export default function Dashboards() {
 
   const navigate = useNavigate();
 
-  function handleLogout() {
+  const handleLogout = async() => {
     const confirmLogout = window.confirm("Are you sure you want to logout?");
     if (!confirmLogout) {
       return;
     }
 
     const token = sessionStorage.getItem("token");
-
-    axios
-      .post("http://localhost:8080/api/auth/logout", {
+    await axios
+      .post("http://localhost:8080/auth/logout",null, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -223,7 +219,7 @@ export default function Dashboards() {
     fetchDashboard();
   }, []);
 
-  const isManager = dashboardData.roles?.includes("MANAGER");
+  const isManager = dashboardData?.roles?.includes("MANAGER");
 
   if (loading) {
     return <p>Loading dashboard...</p>;
@@ -263,9 +259,9 @@ export default function Dashboards() {
   return (
     <main className="min-h-screen bg-[#F5F8F6] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="flex justify-between">
+        <div className="flex justify-between items-start">
           <div className="mb-8">
-            <p className="text-sm text-gray-500">Monday, November 16, 2026</p>
+            <p className="text-sm text-gray-600">{new Date().toLocaleDateString("en-US", { weekday: "long" })}, {new Date().toLocaleDateString("en-CA")}</p>
 
             <h1 className="mt-2 text-2xl font-bold text-[#16423C] sm:text-3xl">
               Welcome back, {dashboardData.firstName}!
@@ -275,7 +271,7 @@ export default function Dashboards() {
               Here's what's happening with you today.
             </p>
           </div>
-          <div onClick={handleLogout} className="rounded-lg bg-[#16423C] px-5 py-3 text-sm font-medium text-white hover:bg-[#24584F]">
+          <div onClick={handleLogout} className="mt-6 rounded-lg bg-[#16423C] px-9 py-4 text-sm font-medium text-white hover:bg-[#24584F]">
             <button>Logout</button>
           </div>
         </div>

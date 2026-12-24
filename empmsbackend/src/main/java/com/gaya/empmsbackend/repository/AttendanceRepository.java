@@ -5,6 +5,7 @@ import com.gaya.empmsbackend.entity.AttendanceStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public interface AttendanceRepository extends JpaRepository<Attendance,Long > {

@@ -1,6 +1,7 @@
 package com.gaya.empmsbackend.service;
 
 import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import com.gaya.empmsbackend.dto.EmployeeDto;
 import com.gaya.empmsbackend.entity.Employee;
 import com.gaya.empmsbackend.entity.Role;
@@ -16,6 +17,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -147,20 +150,41 @@ public class EmployeeServiceImpl implements EmployeeService{
     }
 
     @Override
-    public void saveProfileImage(String username, MultipartFile file){
+    public void saveProfileImage(String username, MultipartFile file) {
         Employee employee = employeeRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(
-                        "Username " + username + " is not found"));
+                "Username " + username + " is not found"));
 
-        if(file==null || file.isEmpty()){
+        if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Please select an Image");
+        }
+
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Image size should be lesser than 5MB");
         }
         //validating the file
         String contentType = file.getContentType();
-        if(contentType==null || !Set.of("image.jpeg", "image.png", "image.webp").contains(contentType)){
+        if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
             throw new IllegalArgumentException("Only JPG, PNG and WEBP images are allowed");
         }
 
-        try
+        try {
+            Map uploadResult = cloudinary.uploader().upload(
+                    file.getBytes(),
+                    ObjectUtils.asMap(
+                            "folder", "EmpMan/Profile_Pictures",
+                            "resource_type", "image"
+                    )
+            );
+            String imageUrl = (String) uploadResult.get("secure_url");
+            employee.setProfileImageUrl(imageUrl);
+            employeeRepository.save(employee);
+        }
+        catch(IOException e){
+            throw new RuntimeException("Failed to read image", e);
+        }
+        catch (Exception e){
+            throw new RuntimeException("Failed to upload image to cloudinary", e);
+        }
 
     }
 
