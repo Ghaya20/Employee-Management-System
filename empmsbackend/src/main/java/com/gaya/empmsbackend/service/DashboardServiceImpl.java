@@ -1,13 +1,8 @@
 package com.gaya.empmsbackend.service;
 
-import com.gaya.empmsbackend.dto.DashboardDto;
-import com.gaya.empmsbackend.dto.DashboardStatsDto;
-import com.gaya.empmsbackend.dto.EmployeeDto;
-import com.gaya.empmsbackend.dto.ReportingManagerDto;
-import com.gaya.empmsbackend.entity.AttendanceStatus;
-import com.gaya.empmsbackend.entity.Employee;
-import com.gaya.empmsbackend.entity.LeaveStatus;
-import com.gaya.empmsbackend.entity.Role;
+import com.gaya.empmsbackend.dto.*;
+import com.gaya.empmsbackend.entity.*;
+import com.gaya.empmsbackend.mapper.LeaveRequestMapper;
 import com.gaya.empmsbackend.repository.AttendanceRepository;
 import com.gaya.empmsbackend.repository.EmployeeRepository;
 import com.gaya.empmsbackend.repository.LeaveRequestRepository;
@@ -63,10 +58,8 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public ReportingManagerDto getReportingManager(String username) {
-        Employee employee = employeeRepository.findByUsername(username)
-                .orElseThrow(()-> new UsernameNotFoundException("Username "+ username + "is not found."));
-        Employee manager = employee.getManager();
+    public ReportingManagerDto getReportingManager(Employee employee) {
+       Employee manager = employee.getManager();
         if(manager==null){
             return null;
         }
@@ -81,6 +74,17 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
+    public List<ManagerLeaveApprovalDto> getPendingLeaveRequests(Employee employee){
+        if(!isManager(employee)){
+            return null;
+        }
+        return leaveRequestRepository.findByEmployee_Manager_UsernameAndStatusOrderByAppliedDateDesc(employee.getUsername(), LeaveStatus.PENDING)
+                .stream()
+                .map(LeaveRequestMapper :: mapToManagerLeaveApprovalDto)
+                .toList();
+    }
+
+    @Override
     public DashboardDto getDashboard(String username){
         Employee employee = employeeRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException(
@@ -89,7 +93,9 @@ public class DashboardServiceImpl implements DashboardService {
 
         DashboardStatsDto stats = getStats(username);
 
-        ReportingManagerDto manager = getReportingManager(username);
+        List<ManagerLeaveApprovalDto> pendingLeaveRequests = getPendingLeaveRequests(employee);
+
+        ReportingManagerDto manager = getReportingManager(employee);
 
         List<EmployeeDto> teammates = employeeService.getDashboardTeam(username);
 
@@ -102,7 +108,12 @@ public class DashboardServiceImpl implements DashboardService {
                 .stats(stats)
                 .manager(manager)
                 .teammates(teammates)
+                .pendingLeaveRequests(pendingLeaveRequests)
                 .build();
+    }
+    @Override
+    public boolean isManager(Employee employee){
+        return employee.getRoles().stream().anyMatch(role -> role.getName().equals("MANAGER"));
     }
 
 }

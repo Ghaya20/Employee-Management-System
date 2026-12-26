@@ -17,6 +17,8 @@ import Profile from "./appPages/Profile.jsx";
 import LeaveApplication from "./appPages/LeaveApplication.jsx";
 import Dashboards from "./appPages/Dashboards.jsx";
 import ChangePassword from "./appPages/ChangePassword.jsx";
+import LeaveApprovals from "./appPages/LeaveApprovals.jsx";
+import ResetPassword from "./appPages/ResetPassword.jsx";
 
 const router = createBrowserRouter([
   // {
@@ -42,15 +44,15 @@ const router = createBrowserRouter([
   },
   {
     path: "/logout",
-    element: <Logout/>
+    element: <Logout />,
   },
   {
     path: "/forgot-password",
-    element: <ForgotPassword/>
+    element: <ForgotPassword />,
   },
   {
-    path: "/change-password",
-    element: <ChangePassword/>
+    path: "/reset-password",
+    element: <ResetPassword/>
   },
 
   {
@@ -74,6 +76,14 @@ const router = createBrowserRouter([
           {
             path: "/leave",
             element: <LeaveApplication />,
+          },
+          {
+            path: "/leave-approvals",
+            element: <LeaveApprovals />,
+          },
+          {
+            path: "/change-password",
+            element: <ChangePassword />,
           },
         ],
       },

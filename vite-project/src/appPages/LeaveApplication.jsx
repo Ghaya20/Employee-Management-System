@@ -111,11 +111,13 @@ const LeaveApplication = () => {
     setLoading(true);
     if (!startDate || !endDate) {
       alert("Please select both dates.");
+      setLoading(false);
       return;
     }
 
     if (endDate < startDate) {
       alert("End date cannot be before start date.");
+      setLoading(false);
       return;
     }
 
@@ -123,6 +125,7 @@ const LeaveApplication = () => {
 
     if (days === 0) {
       alert("Please select at least one working day.");
+      setLoading(false);
       return;
     }
 
@@ -162,7 +165,7 @@ const LeaveApplication = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Page heading */}
         <div>
-          <h1 className="text-3xl font-bold text-[#16423C]">Leave</h1>
+          <h1 className="text-3xl font-bold text-[#16423C]">Apply for leave</h1>
           <p className="mt-1 text-sm text-[#6A8179]">
             Request time off and track your requests
           </p>

@@ -52,7 +52,7 @@ const ResetPassword = () => {
     setLoading(true);
 
     await axios
-      .post("http://localhost:8080/api/auth/reset-password", {
+      .post("http://localhost:8080/auth/reset-password", {
         token,
         newPassword,
         confirmPassword,
@@ -61,11 +61,13 @@ const ResetPassword = () => {
         setSuccess("Password reset successfully!");
         setNewPassword("");
         setConfirmPassword("");
+        navigate(-1)
       })
       .catch((err) => {
-        console.log(err);
+        const data = err.response?.data
+        console.log(err.response?.status, data);
         setError(
-          err.response?.data ||
+           typeof data==="string"? data :
             "Failed to reset password. The link may have expired.",
         );
       })

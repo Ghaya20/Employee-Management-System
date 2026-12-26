@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../AuthLayout";
 import { useState } from "react";
 import axios from "axios";
@@ -74,7 +74,7 @@ const ForgotPassword = () => {
             />
             <button
               type="submit"
-              className="mt-5 h-12 w-full rounded-lg bg-[#16423C] text-sm font-medium text-white transition hover:bg-[#20574E]"
+              className="mt-5 h-12 w-full rounded-lg bg-[#16423C] text-sm font-medium text-white transition hover:bg-[#236960]"
             >
               Send reset link
             </button>

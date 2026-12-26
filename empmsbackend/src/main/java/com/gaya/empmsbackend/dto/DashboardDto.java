@@ -19,4 +19,5 @@ public class DashboardDto {
     private DashboardStatsDto stats;
     private ReportingManagerDto manager;
     private List<EmployeeDto> teammates;
+    private List<ManagerLeaveApprovalDto> pendingLeaveRequests;
 }

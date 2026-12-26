@@ -76,7 +76,7 @@ public class DataSeeder implements CommandLineRunner {
         Employee manager = Employee.builder()
                 .firstName("Gaya")
                 .lastName("Lakh")
-                .email("gaya@company.com")
+                .email("gayas.lr.2022@gmail.com")
                 .designation("Engineering Manager")
                 .phone("+91 9876543211")
                 .joiningDate(LocalDateTime.now())

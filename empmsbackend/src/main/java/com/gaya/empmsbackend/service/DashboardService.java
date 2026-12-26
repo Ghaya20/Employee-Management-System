@@ -1,15 +1,15 @@
 package com.gaya.empmsbackend.service;
 
-import com.gaya.empmsbackend.dto.DashboardDto;
-import com.gaya.empmsbackend.dto.DashboardStatsDto;
-import com.gaya.empmsbackend.dto.EmployeeDto;
-import com.gaya.empmsbackend.dto.ReportingManagerDto;
+import com.gaya.empmsbackend.dto.*;
+import com.gaya.empmsbackend.entity.Employee;
 
 import java.util.List;
 
 public interface DashboardService {
     DashboardStatsDto getStats(String username);
-    ReportingManagerDto getReportingManager(String username);
+    ReportingManagerDto getReportingManager(Employee employee);
+    List<ManagerLeaveApprovalDto> getPendingLeaveRequests(Employee employee);
     DashboardDto getDashboard(String username);
+    boolean isManager(Employee employee);
 }
 

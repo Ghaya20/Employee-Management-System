@@ -1,8 +1,6 @@
 package com.gaya.empmsbackend.controller;
 
-import com.gaya.empmsbackend.dto.LeaveApplicationRequestDto;
-import com.gaya.empmsbackend.dto.LeaveBalanceDto;
-import com.gaya.empmsbackend.dto.LeaveRequestDto;
+import com.gaya.empmsbackend.dto.*;
 import com.gaya.empmsbackend.service.LeaveService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -37,4 +35,18 @@ public class LeaveRequestController {
         leaveService.applyForLeave(authentication.getName(), leaveApplicationRequestDto);
         return new ResponseEntity<>("Leave application submitted successfully", HttpStatus.CREATED);
     }
+
+    @GetMapping("/manager/pending")
+    public ResponseEntity<List<ManagerLeaveApprovalDto>> getPendingLeaves(Authentication authentication) {
+        List<ManagerLeaveApprovalDto> pendingLeaves = leaveService.getPendingLeaves(authentication.getName());
+        return new ResponseEntity<>(pendingLeaves, HttpStatus.OK);
+    }
+
+    @PutMapping("/manager/pending/{leaveId}")
+    public ResponseEntity<String> updateLeaveStatus(Authentication authentication, @PathVariable("leaveId") Long leaveId, @RequestBody LeaveStatusUpdateDto request){
+        String username = authentication.getName();
+        leaveService.updateLeaveStatus(username, leaveId, request);
+        return ResponseEntity.ok("Leave status updated successfully");
+    }
+
 }

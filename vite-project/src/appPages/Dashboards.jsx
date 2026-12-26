@@ -118,6 +118,8 @@ function EmployeeDashboard({ data }) {
 }
 
 function ManagerDashboard({ data }) {
+  console.log("Teammates:", data.teammates);
+  console.log("Pending Leave Requests:", data.pendingLeaveRequests);
   return (
     <div>
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -136,7 +138,7 @@ function ManagerDashboard({ data }) {
         </div>
 
         {/* Pending Leave Requests */}
-        {/* <div className="rounded-xl border border-[#C4D8CF] bg-white p-5">
+        <div className="rounded-xl border border-[#C4D8CF] bg-white p-5 shadow-sm">
           <SectionHeading
             title="Pending Leave Requests"
             link="View All"
@@ -144,19 +146,19 @@ function ManagerDashboard({ data }) {
           />
 
           <div className="space-y-4">
-            {data.pendingRequests.map((request) => (
+            {data.pendingLeaveRequests.map((request) => (
               <div
-                key={`${request.id}--${request.dates}`}
+                key={request.id}
                 className="border-b border-gray-100 pb-3 last:border-0"
               >
-                <p className="font-medium text-gray-800">{request.name} </p>
+                <p className="font-medium text-gray-800">{request.employeeName} </p>
                 <p className="text-sm text-gray-500">
-                  {request.type} . {request.dates}{" "}
+                  {request.leaveType} Dates:{request.startDate} - {request.endDate}
                 </p>
               </div>
-            ))}
+            )).slice(0,2)}
           </div>
-        </div> */}
+        </div>
       </div>
 
       <div className="mt-6 border border-[#C4D8CF] rounded-xl shadow-sm">
@@ -245,7 +247,7 @@ export default function Dashboards() {
       icon: CalendarCheck,
     },
     {
-      title: "Pending Requests",
+      title: "Pending Leave Requests",
       value: dashboardData.stats.pendingRequests,
       icon: ClipboardList,
     },

@@ -11,7 +11,7 @@ public class EmailService {
     private JavaMailSender javaMailSender;// built in spring entity
 
     public void sendPasswordResetToken(String email, String token){
-        String resetPasswordLink = "http://localHost:8080/reset-password?token="+token;
+        String resetPasswordLink = "http://localhost:5173/reset-password?token="+token;
 
         SimpleMailMessage message = new SimpleMailMessage(); // built in spring entity
         message.setTo(email);

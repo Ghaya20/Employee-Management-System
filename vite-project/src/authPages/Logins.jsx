@@ -90,7 +90,7 @@ const Logins = () => {
 
           <button
             type="submit"
-            className="rounded-xl w-[91%] py-2 text-white bg-[#16423C]"
+            className="rounded-xl w-[91%] py-2 text-white bg-[#16423C] hover:bg-[#266d63]"
           >
             Sign in
           </button>

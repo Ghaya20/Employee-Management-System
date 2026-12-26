@@ -81,6 +81,7 @@ const ChangePassword = () => {
       setError(err.response?.data?.message|| "Failed to update password. Please try again.");
     })
     .finally (()=>{
+      navigate(-1);
       setLoading(false);
     })
   };

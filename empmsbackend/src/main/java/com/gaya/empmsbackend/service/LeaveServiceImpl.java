@@ -1,12 +1,11 @@
 package com.gaya.empmsbackend.service;
 
-import com.gaya.empmsbackend.dto.LeaveApplicationRequestDto;
-import com.gaya.empmsbackend.dto.LeaveBalanceDto;
-import com.gaya.empmsbackend.dto.LeaveRequestDto;
+import com.gaya.empmsbackend.dto.*;
 import com.gaya.empmsbackend.entity.Employee;
 import com.gaya.empmsbackend.entity.LeaveRequest;
 import com.gaya.empmsbackend.entity.LeaveStatus;
 import com.gaya.empmsbackend.entity.LeaveType;
+import com.gaya.empmsbackend.exception.ResourceNotFoundException;
 import com.gaya.empmsbackend.mapper.LeaveRequestMapper;
 import com.gaya.empmsbackend.repository.EmployeeRepository;
 import com.gaya.empmsbackend.repository.LeaveRequestRepository;
@@ -127,6 +126,50 @@ public class LeaveServiceImpl implements LeaveService{
                 .stream()
                 .map(LeaveRequestMapper::mapToLeaveRequestDto)
                 .toList();
+    }
+
+    @Override
+    public List<ManagerLeaveApprovalDto> getPendingLeaves(String managerUsername){
+        return leaveRequestRepository.findByEmployee_Manager_UsernameAndStatusOrderByAppliedDateDesc(managerUsername, LeaveStatus.PENDING)
+                .stream()
+                .map(LeaveRequestMapper::mapToManagerLeaveApprovalDto)
+                .toList();
+    }
+
+    @Override
+    public void updateLeaveStatus(String managerUsername, Long id, LeaveStatusUpdateDto request){
+        LeaveRequest leaveRequest = leaveRequestRepository.findById(id).orElseThrow(()-> new IllegalArgumentException("This Leave Request wasnt found"));
+
+        //a manager can only approve their own team membs req.
+        if(leaveRequest.getEmployee().getManager()==null || !leaveRequest.getEmployee().getManager().getUsername().equals(managerUsername)){
+            throw new IllegalArgumentException("You are not authorized to update this leave request");
+        }
+        //Only pending reqs can be updated
+        if(leaveRequest.getStatus() != LeaveStatus.PENDING){
+            throw new IllegalArgumentException("This leave request has already been processed");
+        }
+
+        //validate req
+        if(request==null || request.getLeaveStatus()==null || request.getLeaveStatus()==LeaveStatus.PENDING){
+            throw new IllegalArgumentException("Please provide a valid approval or rejection status");
+        }
+
+        //Check leaveBalance b4 updating
+        if(request.getLeaveStatus()==LeaveStatus.APPROVED){
+            LeaveBalanceDto balanceDto = getLeaveBalance(leaveRequest.getEmployee().getUsername());
+            int availableDays = switch (leaveRequest.getLeaveType()){
+                case ANNUAL -> balanceDto.getAnnualBalance();
+                case SICK -> balanceDto.getSickBalance();
+                case CASUAL -> balanceDto.getCasualBalance();
+            };
+            if(leaveRequest.getDays()>availableDays){
+                throw new IllegalArgumentException("Insufficient leave balance. Available days: "
+                        + availableDays);
+            }
+        }
+
+        leaveRequest.setStatus(request.getLeaveStatus());
+        leaveRequestRepository.save(leaveRequest);
     }
 
     @Override
