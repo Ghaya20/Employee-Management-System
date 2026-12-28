@@ -22,7 +22,7 @@ const MyTeam = () => {
       const token = sessionStorage.getItem("token");
 
       await axios
-        .get("http://localhost:8080/api/employees/team", {
+        .get("https://employee-management-system-wy8m.onrender.com/api/employees/team", {
           headers: {
             Authorization: `Bearer ${token}`,
           },

@@ -18,7 +18,7 @@ const AddEmployee = () => {
   useEffect(() => {
     if (id) {
       axios
-        .get(`http://localhost:8080/api/employees/${id}`)
+        .get(`https://employee-management-system-wy8m.onrender.com/api/employees/${id}`)
         .then((response) => {
           setFirstName(response.data.firstName);
           setlastName(response.data.lastName);
@@ -38,14 +38,14 @@ const AddEmployee = () => {
 
       if (id) {
         axios
-          .put(`http://localhost:8080/api/employees/${id}`, employee)
+          .put(`https://employee-management-system-wy8m.onrender.com/api/employees/${id}`, employee)
           .then((response) => {
             console.log(response);
             navigator("/employees");
           });
       } else {
         axios
-          .post("http://localhost:8080/api/employees", employee)
+          .post("https://employee-management-system-wy8m.onrender.com/api/employees", employee)
           .then((response) => {
             console.log(response.data);
             navigator("/employees");

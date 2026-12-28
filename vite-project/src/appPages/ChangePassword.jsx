@@ -56,7 +56,7 @@ const ChangePassword = () => {
       const token = sessionStorage.getItem("token");
 
       await axios.put(
-        "http://localhost:8080/auth/change-password",
+        "https://employee-management-system-wy8m.onrender.com/auth/change-password",
         {
           oldPassword,
           newPassword,

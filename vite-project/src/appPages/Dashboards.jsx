@@ -183,7 +183,7 @@ export default function Dashboards() {
 
     const token = sessionStorage.getItem("token");
     await axios
-      .post("http://localhost:8080/auth/logout",null, {
+      .post("https://employee-management-system-wy8m.onrender.com/auth/logout",null, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -203,7 +203,7 @@ export default function Dashboards() {
       try {
         const token = sessionStorage.getItem("token");
         const response = await axios.get(
-          "http://localhost:8080/api/employees/dashboard",
+          "https://employee-management-system-wy8m.onrender.com/api/employees/dashboard",
           {
             headers: {
               Authorization: `Bearer ${token}`,

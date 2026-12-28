@@ -11,7 +11,7 @@ const LeaveApprovals = () => {
 
   async function fetchData() {
       await axios
-        .get("http://localhost:8080/api/leaves/manager/pending", {
+        .get("https://employee-management-system-wy8m.onrender.com/api/leaves/manager/pending", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -47,7 +47,7 @@ const LeaveApprovals = () => {
     setLoading(true);
     await axios
       .put(
-        `http://localhost:8080/api/leaves/manager/pending/${leaveId}`,
+        `https://employee-management-system-wy8m.onrender.com/api/leaves/manager/pending/${leaveId}`,
         { leaveStatus },
         {
           headers: {

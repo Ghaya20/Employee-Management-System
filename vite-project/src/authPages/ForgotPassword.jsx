@@ -11,7 +11,7 @@ const ForgotPassword = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     axios
-      .post("http://localhost:8080/auth/forgot-password", {email})
+      .post("https://employee-management-system-wy8m.onrender.com/auth/forgot-password", {email})
       .then((res) => {
         setResponse(res);
       })

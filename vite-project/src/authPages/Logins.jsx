@@ -14,7 +14,7 @@ const Logins = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     await axios
-      .post("http://localhost:8080/auth/login", {
+      .post("https://employee-management-system-wy8m.onrender.com/auth/login", {
         username: username,
         password: password,
       })

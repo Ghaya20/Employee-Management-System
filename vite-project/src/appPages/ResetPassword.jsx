@@ -52,7 +52,7 @@ const ResetPassword = () => {
     setLoading(true);
 
     await axios
-      .post("http://localhost:8080/auth/reset-password", {
+      .post("https://employee-management-system-wy8m.onrender.com/auth/reset-password", {
         token,
         newPassword,
         confirmPassword,

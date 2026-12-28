@@ -15,7 +15,7 @@ const LeaveApplication = () => {
     const token = sessionStorage.getItem("token");
 
       const balance = await axios.get(
-        "http://localhost:8080/api/leaves/balance",
+        "https://employee-management-system-wy8m.onrender.com/api/leaves/balance",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -24,7 +24,7 @@ const LeaveApplication = () => {
       );
 
       const history = await axios.get(
-        "http://localhost:8080/api/leaves/my-leave-history",
+        "https://employee-management-system-wy8m.onrender.com/api/leaves/my-leave-history",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -130,7 +130,7 @@ const LeaveApplication = () => {
     }
 
     await axios
-      .post("http://localhost:8080/api/leaves/apply-leave",{
+      .post("https://employee-management-system-wy8m.onrender.com/api/leaves/apply-leave",{
         leaveType,
         startDate,
         endDate,

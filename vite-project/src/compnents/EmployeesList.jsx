@@ -6,7 +6,7 @@ const EmployeesList = ()=>{
 
     const [employees, setEmployees] = new useState([]);
     useEffect(()=>{
-        axios.get("http://localhost:8080/api/employees")
+        axios.get("https://employee-management-system-wy8m.onrender.com/api/employees")
         .then((response)=>{
             setEmployees(response.data);
         })
@@ -25,7 +25,7 @@ const EmployeesList = ()=>{
     }
 
     function removeEmployee(id){
-        axios.delete(`http://localhost:8080/api/employees/${id}`)
+        axios.delete(`https://employee-management-system-wy8m.onrender.com/api/employees/${id}`)
         .then((response)=>{
 
         })

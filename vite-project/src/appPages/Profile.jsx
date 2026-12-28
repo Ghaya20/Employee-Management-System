@@ -31,7 +31,7 @@ const Profile = () => {
     const token = sessionStorage.getItem("token");
 
     return await axios
-      .get("http://localhost:8080/api/employees/me", {
+      .get("https://employee-management-system-wy8m.onrender.com/api/employees/me", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -98,7 +98,7 @@ const Profile = () => {
     setSaving(true);
 
     await axios
-      .post("http://localhost:8080/api/employees/profileImage", formData, {
+      .post("https://employee-management-system-wy8m.onrender.com/api/employees/profileImage", formData, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

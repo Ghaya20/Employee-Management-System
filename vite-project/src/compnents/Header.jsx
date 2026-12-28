@@ -25,7 +25,7 @@ export default function AppHeader() {
 
     try {
       const token = sessionStorage.getItem("token");
-      await axios.post("http://localhost:8080/auth/logout", null, {
+      await axios.post("https://employee-management-system-wy8m.onrender.com/auth/logout", null, {
         headers: { Authorization: `Bearer ${token}` },
       });
       sessionStorage.removeItem("token");
