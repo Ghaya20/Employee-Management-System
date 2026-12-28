@@ -15,7 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin("http://localhost:5173")
 @RestController
 @RequestMapping("/auth")
 @AllArgsConstructor

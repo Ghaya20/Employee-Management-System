@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
-@CrossOrigin("http://localhost:5173")
 @RequestMapping("/api/leaves")
 public class LeaveRequestController {
 

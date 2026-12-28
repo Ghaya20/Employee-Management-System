@@ -31,7 +31,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173", "employee-management-system-g-git-00e05f-gayas-projects-87f04c66.vercel.app")); // no trailing slash
+        config.setAllowedOrigins(List.of("http://localhost:5173", "https://employee-management-system-git-main-gayas-projects-87f04c66.vercel.app")); // no trailing slash
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@CrossOrigin("http://localhost:5173")
 @AllArgsConstructor
 @RestController
 @RequestMapping("/api/employees")
